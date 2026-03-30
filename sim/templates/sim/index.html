@@ -1,0 +1,68 @@
+{% extends 'sim/base.html' %}
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+    <h1>Admin Console</h1>
+    <div style="display: flex; gap: 15px;">
+        <form method="post" action="{% url 'simulate_concurrency' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn" style="background: linear-gradient(135deg, #10B981, #059669); box-shadow: 0 4px 15px rgba(16,185,129,0.4);">
+                🚀 Simulate Concurrency
+            </button>
+        </form>
+        <form method="post" action="{% url 'toggle_failure' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn {% if failing %}btn-danger{% endif %}">
+                Payment Failure: {% if failing %}ON{% else %}OFF{% endif %}
+            </button>
+        </form>
+    </div>
+</div>
+
+<div class="glass-card" style="margin-bottom: 30px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 15px;">
+    <div>
+        <h3 style="margin-bottom: 5px;">Add New Product</h3>
+        <p style="color: var(--text-muted); margin: 0; font-size: 0.9rem;">Grow your simulated inventory instantly.</p>
+    </div>
+    <form method="post" action="{% url 'add_product' %}" style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+        {% csrf_token %}
+        <input type="text" name="name" placeholder="Name" required style="padding: 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.2); color: white;">
+        <input type="number" name="price" placeholder="Price ($)" step="0.01" required style="padding: 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.2); color: white; width: 100px;">
+        <input type="number" name="stock" placeholder="Stock" min="0" required style="padding: 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.2); color: white; width: 100px;">
+        <button type="submit" class="btn">Add Product</button>
+    </form>
+</div>
+
+<h2 style="margin-bottom: 20px;">Available Products</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 30px; margin-bottom: 50px;">
+    {% for product in products %}
+    <div class="glass-card">
+        <h3>{{ product.name }}</h3>
+        <p style="font-size: 1.5rem; font-weight: 700; color: #60A5FA;">${{ product.price }}</p>
+        <p style="color: var(--text-muted);">In Stock: <strong>{{ product.stock }}</strong></p>
+        
+        <form method="post" action="{% url 'add_to_cart' product.id %}" style="margin-top: 20px; display: flex; gap: 10px;">
+            {% csrf_token %}
+            <input type="number" name="quantity" value="1" min="1" max="{% if product.stock > 0 %}{{ product.stock }}{% else %}1{% endif %}" style="width: 70px; padding: 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.2); color: white;">
+            <button type="submit" class="btn" style="flex-grow: 1;" {% if product.stock <= 0 %}disabled style="opacity: 0.5; cursor: not-allowed;"{% endif %}>
+                {% if product.stock > 0 %}Add to Cart{% else %}Out of Stock{% endif %}
+            </button>
+        </form>
+    </div>
+    {% empty %}
+    <p>No products available.</p>
+    {% endfor %}
+</div>
+
+<h2>System Logs (Recent Events)</h2>
+<div class="glass-card" style="max-height: 400px; overflow-y: auto;">
+    {% for log in logs %}
+        <div style="padding: 15px; border-bottom: 1px solid rgba(255,255,255,0.05); display: flex; gap: 20px;">
+            <span style="color: var(--text-muted); font-size: 0.9rem;">{{ log.timestamp|date:"H:i:s" }}</span>
+            <strong style="color: {% if 'FAILED' in log.event_type %}#F87171{% elif 'SUCCESS' in log.event_type %}#34D399{% else %}#60A5FA{% endif %};">{{ log.event_type }}</strong>
+            <span>{{ log.message }}</span>
+        </div>
+    {% empty %}
+        <p>No activity yet.</p>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Commerce Simulation</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4F46E5;
+            --primary-hover: #4338CA;
+            --bg: #0F172A;
+            --surface: #1E293B;
+            --text-main: #F8FAFC;
+            --text-muted: #94A3B8;
+            --success: #10B981;
+            --danger: #EF4444;
+            --warning: #F59E0B;
+        }
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg); color: var(--text-main); margin: 0; padding: 0; display: flex; flex-direction: column; min-height: 100vh; }
+        header { background: rgba(30, 41, 59, 0.8); backdrop-filter: blur(12px); padding: 20px 40px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255, 255, 255, 0.1); position: sticky; top: 0; z-index: 100; }
+        .logo { font-size: 1.5rem; font-weight: 700; color: #fff; text-decoration: none; display:flex; align-items:center; gap: 10px; }
+        .logo span { background: linear-gradient(135deg, #60A5FA, #8B5CF6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        nav a { margin-left: 20px; color: var(--text-muted); text-decoration: none; font-weight: 500; transition: color 0.3s; }
+        nav a:hover { color: #fff; }
+        .container { max-width: 1200px; margin: 40px auto; padding: 0 20px; flex-grow: 1; width: 100%; box-sizing: border-box; }
+        .glass-card { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 16px; padding: 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); transition: transform 0.3s; }
+        .glass-card:hover { transform: translateY(-5px); }
+        .btn { background: linear-gradient(135deg, var(--primary), #8B5CF6); color: white; border: none; padding: 10px 20px; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; text-decoration: none; display: inline-block; box-shadow: 0 4px 15px rgba(79, 70, 229, 0.4); }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(79, 70, 229, 0.6); }
+        .btn-danger { background: linear-gradient(135deg, var(--danger), #B91C1C); box-shadow: 0 4px 15px rgba(239, 68, 68, 0.4); }
+        .btn-danger:hover { box-shadow: 0 6px 20px rgba(239, 68, 68, 0.6); }
+        .messages { position: fixed; top: 80px; right: 20px; z-index: 999; }
+        .alert { padding: 15px 20px; border-radius: 8px; margin-bottom: 10px; font-weight: 500; animation: slideIn 0.3s ease forwards; box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+        .alert.success { background: rgba(16, 185, 129, 0.2); border-left: 4px solid var(--success); color: #34D399; }
+        .alert.error { background: rgba(239, 68, 68, 0.2); border-left: 4px solid var(--danger); color: #F87171; }
+        .alert.warning { background: rgba(245, 158, 11, 0.2); border-left: 4px solid var(--warning); color: #FBBF24; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    </style>
+</head>
+<body>
+    <header>
+        <a href="{% url 'index' %}" class="logo">📦 <span>EcoSim</span></a>
+        <nav>
+            <a href="{% url 'index' %}">Products</a>
+            <a href="{% url 'cart' %}">Cart</a>
+        </nav>
+    </header>
+    <div class="messages">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert {% if message.tags %}{{ message.tags }}{% endif %}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    </div>
+    <div class="container">
+        {% block content %}{% endblock %}
+    </div>
+</body>
+</html>

@@ -1,0 +1,40 @@
+{% extends 'sim/base.html' %}
+{% block content %}
+<h1>Your Shopping Cart</h1>
+
+<div class="glass-card">
+    {% if cart.items.exists %}
+        <table style="width: 100%; text-align: left; border-collapse: collapse;">
+            <thead>
+                <tr style="border-bottom: 1px solid rgba(255,255,255,0.1);">
+                    <th style="padding: 15px 0;">Product</th>
+                    <th style="padding: 15px 0;">Price</th>
+                    <th style="padding: 15px 0;">Quantity</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in cart.items.all %}
+                <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                    <td style="padding: 15px 0; font-weight: 500;">{{ item.product.name }}</td>
+                    <td style="padding: 15px 0;">${{ item.product.price }}</td>
+                    <td style="padding: 15px 0;">{{ item.quantity }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        
+        <div style="margin-top: 30px; display: flex; justify-content: space-between; align-items: center;">
+            <p style="color: var(--text-muted);">Discounts are applied at checkout automatically (10% off $1000+, 5% off 3+ items).</p>
+            <form method="post" action="{% url 'checkout' %}">
+                {% csrf_token %}
+                <button type="submit" class="btn" style="font-size: 1.1rem; padding: 15px 30px;">Process Checkout & Pay</button>
+            </form>
+        </div>
+    {% else %}
+        <p style="text-align: center; padding: 40px; color: var(--text-muted); font-size: 1.2rem;">Your cart is completely empty.</p>
+        <div style="text-align: center;">
+            <a href="{% url 'index' %}" class="btn">Browse Products</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
